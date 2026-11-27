@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light dark;
+  --zemin: #eef3f0;
+  --panel: #ffffff;
+  --metin: #152b23;
+  --ikincil: #415951;
+  --cizgi: #6d8379;
+  --vurgu: #176249;
+  --vurgu-yazi: #ffffff;
+  --odak: #8c4400;
+  --ince: #e2f0e9;
+  font: 100%/1.55 system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #101c17;
+    --panel: #192820;
+    --metin: #edf7f0;
+    --ikincil: #bdcec3;
+    --cizgi: #809488;
+    --vurgu: #a9e2c4;
+    --vurgu-yazi: #112c20;
+    --odak: #ffbd78;
+    --ince: #293f33;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--metin); background: var(--zemin); }
+.cerceve { width: min(68rem, calc(100% - 2rem)); margin-inline: auto; }
+.ust { background: #17483a; color: #fff; padding: 2.7rem 0 1.8rem; }
+.ust a { color: #fff; }
+.ust a:focus-visible { outline-color: #ffbd78; }
+h1, h2, h3, p { margin: 0 0 .75rem; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.035em; }
+h2 { font-size: 1.55rem; letter-spacing: -.02em; }
+h3 { font-size: 1.14rem; }
+nav, .satir { display: flex; gap: .65rem 1rem; flex-wrap: wrap; align-items: center; }
+nav { margin-top: 1.25rem; }
+main { padding-block: 1.1rem .5rem; }
+section { background: var(--panel); padding: clamp(1rem, 4vw, 2rem); border-radius: 1rem; margin-bottom: 1rem; scroll-margin-top: 1rem; }
+label { display: block; font-weight: 600; margin: .45rem 0 .25rem; }
+.satir label { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, input:not([type="checkbox"]), select, textarea {
+  background: var(--panel);
+  border: 1px solid var(--cizgi);
+  border-radius: .5rem;
+  min-height: 2.75rem;
+  padding: .45rem .72rem;
+  max-width: 100%;
+}
+button { font-weight: 650; cursor: pointer; }
+button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px currentColor; }
+button:disabled { opacity: .65; cursor: default; }
+.birincil { background: var(--vurgu); color: var(--vurgu-yazi); border-color: var(--vurgu); }
+textarea { width: 100%; resize: vertical; }
+input[type="checkbox"] { width: 1.15rem; height: 1.15rem; flex: none; accent-color: var(--vurgu); }
+.onay { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
+a { color: var(--vurgu); text-underline-offset: .17em; }
+:focus-visible { outline: 3px solid var(--odak); outline-offset: 3px; }
+.satir + p, #istem-alani, details, #onizleme-alani { margin-top: 1rem; }
+details { border-block-start: 1px solid var(--cizgi); padding-top: .8rem; }
+summary { font-weight: 650; cursor: pointer; padding-block: .4rem; }
+.alanlar, .istatistik, .kart-listesi, .puanlar, .kart-alanlari { display: grid; gap: .75rem; }
+.alanlar { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin-block: 1rem; }
+.alanlar input, .alanlar select { width: 100%; }
+.istatistik { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.istatistik div, .onizleme-karti, .calisma-karti { background: var(--ince); padding: 1rem; border-radius: .7rem; }
+dt, .kaynak { color: var(--ikincil); font-size: .9rem; overflow-wrap: anywhere; }
+dd { font-weight: 700; font-size: 1.35rem; margin: 0; }
+.kart-listesi { margin-top: .75rem; }
+.kart-alanlari { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.kart-baslik { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; }
+.rozet { border: 1px solid currentColor; padding: .1rem .5rem; border-radius: 1rem; color: var(--vurgu); font-size: .875rem; }
+.calisma-karti { margin-top: .75rem; }
+#kart-on, #kart-arka { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.25rem; }
+#kart-arka { border-top: 1px solid var(--cizgi); padding-top: .75rem; }
+.puanlar { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.puanlar button { min-height: 3.25rem; }
+kbd { font-size: .85em; }
+#durum:empty { margin: 0; padding: 0; }
+#durum:not(:empty) { margin-bottom: 1rem; padding: .65rem 1rem; border-radius: .5rem; background: var(--vurgu); color: var(--vurgu-yazi); }
+footer { padding-bottom: 2rem; color: var(--ikincil); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17483a">
+  <title>Aralıklı Tekrar Kartları</title>
+  <link rel="stylesheet" href="./stil.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="ust">
+    <div class="cerceve">
+      <h1>Aralıklı Tekrar Kartları</h1>
+      <p>Ders notlarından kart çıkar, tekrarlarını sınava kadar planla.</p>
+      <nav aria-label="Sayfa bölümleri">
+        <a href="#not-bolumu">Kart hazırla</a>
+        <a href="#deste-bolumu">Desteler</a>
+        <a href="#calisma-bolumu">Tekrar yap</a>
+      </nav>
+    </div>
+  </header>
+  <main class="cerceve">
+    <div id="durum" role="status" aria-atomic="true"></div>
+    <section id="not-bolumu" aria-labelledby="not-baslik">
+      <h2 id="not-baslik">Kart hazırla</h2>
+      <div class="satir">
+        <label for="ornek">Örnek not</label>
+        <select id="ornek"><option value="hucre">Hücre biyolojisi</option><option value="veri">Veri yapıları</option></select>
+        <button id="ornek-doldur" type="button">Örnek not doldur</button>
+      </div>
+      <label for="notlar">Markdown ders notları</label>
+      <textarea id="notlar" rows="11" placeholder="Terim: tanım"></textarea>
+      <label class="onay"><input type="checkbox" id="iki-yon"> Türkçe–İngilizce kartları iki yönlü oluştur</label>
+      <div class="satir">
+        <button id="ayikla" class="birincil" type="button">Kartları çıkar</button>
+        <button id="claude-ac" type="button">Claude’da aç</button>
+      </div>
+      <p>Claude seçeneği istemi panoya kopyalar. Notlar Claude’a ancak istemi orada gönderdiğinde ulaşır.</p>
+      <div id="istem-alani" hidden>
+        <label for="istem">Claude istemi</label>
+        <textarea id="istem" rows="6" readonly></textarea>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude’u yeni sekmede aç</a>
+      </div>
+      <details>
+        <summary>Claude’un yanıtını yapıştır</summary>
+        <label for="claude-yanit">Claude yanıtı</label>
+        <textarea id="claude-yanit" rows="5" maxlength="100000"></textarea>
+        <button id="claude-ekle" type="button">Yanıtı önizlemeye ekle</button>
+      </details>
+      <div id="onizleme-alani" hidden>
+        <h3>Önizleme <span id="onizleme-sayi"></span></h3>
+        <div class="satir">
+          <button id="hepsini-sec" type="button">Tümünü seç</button>
+          <button id="secimi-kaldir" type="button">Seçimi kaldır</button>
+          <button id="desteye-ekle" class="birincil" type="button">Seçilenleri etkin desteye ekle</button>
+        </div>
+        <div id="onizleme" class="kart-listesi"></div>
+      </div>
+    </section>
+
+    <section id="deste-bolumu" aria-labelledby="deste-baslik">
+      <h2 id="deste-baslik">Desteler</h2>
+      <form id="yeni-deste" class="satir">
+        <label for="deste-adi">Yeni deste adı</label>
+        <input id="deste-adi" type="text" required maxlength="100">
+        <button type="submit">Deste oluştur</button>
+      </form>
+      <div class="alanlar">
+        <div><label for="deste">Etkin deste</label><select id="deste"></select></div>
+        <div><label for="sinir">Günlük yeni kart sınırı</label><input id="sinir" type="number" min="0" step="1" required></div>
+        <div><label for="sinav">Sınav tarihi</label><input id="sinav" type="date"></div>
+      </div>
+      <dl id="istatistik" class="istatistik">
+        <div><dt>Destede</dt><dd id="toplam">0</dd></div>
+        <div><dt>Bugün bekleyen</dt><dd id="bekleyen">0</dd></div>
+        <div><dt>Bugün çalışılan</dt><dd id="bugun">0</dd></div>
+        <div><dt>Bu hafta çalışılan</dt><dd id="hafta">0</dd></div>
+        <div><dt>Ustalaşılan</dt><dd id="usta">0</dd></div>
+        <div><dt>Ortalama doğruluk</dt><dd id="dogruluk">—</dd></div>
+      </dl>
+      <h3>Veri aktarımı</h3>
+      <div class="satir">
+        <button id="tsv" type="button">Anki TSV indir</button>
+        <button id="csv" type="button">CSV indir</button>
+        <button id="yedek" type="button">Tüm desteleri JSON olarak indir</button>
+      </div>
+      <label for="ice-aktar">JSON yedeğinden desteleri içe aktar</label>
+      <input id="ice-aktar" type="file" accept=".json,application/json">
+    </section>
+
+    <section id="calisma-bolumu" aria-labelledby="calisma-baslik">
+      <h2 id="calisma-baslik">Tekrar yap</h2>
+      <p id="calisma-durum" role="status" aria-atomic="true"></p>
+      <button id="basla" class="birincil" type="button">Çalışmaya başla</button>
+      <div id="calisma-karti" class="calisma-karti" hidden>
+        <div aria-live="polite" aria-atomic="true">
+          <p id="kart-on"></p>
+          <p id="kart-arka" hidden></p>
+        </div>
+        <button id="yanit-goster" class="birincil" type="button">Yanıtı göster <kbd>Boşluk</kbd></button>
+        <div id="puanlar" class="puanlar" hidden>
+          <button type="button" data-kalite="0"><kbd>1</kbd> Tekrar</button>
+          <button type="button" data-kalite="3"><kbd>2</kbd> Zor</button>
+          <button type="button" data-kalite="4"><kbd>3</kbd> İyi</button>
+          <button type="button" data-kalite="5"><kbd>4</kbd> Kolay</button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="gizlilik-baslik">
+      <h2 id="gizlilik-baslik">Gizlilik</h2>
+      <p>Verilerin tarayıcıda kalır. Bu kutuyu işaretlersen notların, destelerin ve tekrar geçmişin bu tarayıcıya kaydedilir. Kutuyu kaldırınca kayıt silinir.</p>
+      <label class="onay"><input id="sakla" type="checkbox"> Verilerimi bu tarayıcıda sakla</label>
+      <button id="sil" type="button">Verilerimi sil</button>
+    </section>
+  </main>
+  <footer class="cerceve">
+    <p>Sayfa bir kez açıldıktan sonra çevrimdışı da çalışır.</p>
+    <a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a>
+  </footer>
+</body>
+</html>
