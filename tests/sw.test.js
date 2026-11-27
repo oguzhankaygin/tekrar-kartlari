@@ -12,7 +12,7 @@ test('Service worker önbellek listesindeki bütün dosyalar mevcut', async () =
   runInNewContext(kaynak, {
     self: { addEventListener(ad, islev) { olaylar[ad] = islev; } },
     caches: { async open(ad) {
-      assert.equal(ad, 'tekrar-kartlari-v1');
+      assert.equal(ad, 'tekrar-kartlari-v2');
       return { addAll(liste) { eklenen = Array.from(liste); } };
     } },
   });
@@ -45,7 +45,7 @@ test('Service worker ağı önce dener, çevrimdışı sorgu parametresini yok s
           async match(istek, secenek) { return secenek.ignoreSearch ? new Response('önbellek') : undefined; },
         };
       },
-      async keys() { return ['tekrar-kartlari-v0', 'tekrar-kartlari-v1', 'diger-site']; },
+      async keys() { return ['tekrar-kartlari-v0', 'tekrar-kartlari-v2', 'diger-site']; },
       async delete(ad) { cagrilar.push(['delete', ad]); },
     },
     async fetch() {

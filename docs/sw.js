@@ -1,6 +1,7 @@
-const ONBELLEK = 'tekrar-kartlari-v1';
+const ONBELLEK = 'tekrar-kartlari-v2';
 const DOSYALAR = [
   './', './index.html', './stil.css', './app.js', './sw.js', './.nojekyll',
+  './manifest.webmanifest', './ikon.svg', './ikon-192.png', './ikon-512.png',
   './lib/ayikla.js', './lib/tekrar.js', './lib/claude.js', './lib/veri.js', './lib/ornekler.js',
 ];
 

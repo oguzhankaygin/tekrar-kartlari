@@ -4,6 +4,8 @@ Ders notlarından kart çıkar, desteler oluştur ve sınava kadar hangi kartlar
 
 [Tarayıcıda kullan](https://oguzhankaygin.github.io/tekrar-kartlari/)
 
+Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → Ana Ekrana Ekle) seçeneğiyle uygulama gibi açabilirsiniz; bir kez açıldıktan sonra internetsiz de çalışır.
+
 ## Üç kullanım yolu
 
 1. **Çevrimdışı kural modu.** Markdown notlarını yapıştır veya örnek notu doldur. **Kartları çıkar** düğmesiyle tanımları, soru-cevap çiftlerini, başlık açıklamalarını, `{{boşlukları}}` ve terim çevirilerini bul. Önizlemede kartları düzenle, seç veya çıkar. Seçimini etkin desteye ekle.
