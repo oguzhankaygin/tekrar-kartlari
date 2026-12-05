@@ -12,6 +12,19 @@ Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → 
 2. **Claude’da aç.** Hazır istemi panoya kopyala ve kendi Claude hesabında gönder. Pano izni yoksa ekrandaki istemi seçip kopyala.
 3. **Claude’un yanıtını yapıştır.** JSON yanıtını önizlemeye ekle. Uygulama kart şemasını ve kaynak alıntısının notlarda birebir bulunduğunu kontrol eder. Atlanan öğe sayısını gösterir.
 
+## Ders kaydından rehber
+
+- **YouTube:** Altyazısı olan videonun açıklamasının altındaki **Transkripti göster** seçeneğini aç. Metni zaman damgalarıyla birlikte kopyala. [YouTube Yardım](https://support.google.com/youtube/answer/15930243)
+- **Zoom veya Teams:** Erişebildiğin ders kaydını ya da toplantı özetini aç. Transkript veya altyazı hazırsa ve indirme iznin varsa, VTT biçimini seçip dosyayı indir. [Zoom Desteği](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=0064927), [Microsoft Desteği](https://support.microsoft.com/en-us/teams/meetings/start-stop-and-download-live-transcripts-in-microsoft-teams)
+- **Kurum video sistemi:** Varsa altyazı dosyasını indir veya transkripti kopyala.
+
+1. **Ders kaydından rehber** bölümüne metni yapıştır veya `.vtt`, `.srt` ya da `.txt` dosyasını seç. Zamanlardan videoya atlamak için HTTPS YouTube bağlantısını da girebilirsin.
+2. **Çevrimdışı rehberi hazırla** ile zaman aralıklarını, bölümlerin ilk cümlelerini, sık geçen terimleri ve bulunan kartları gör. Zaman damgası yoksa bölümler metin uzunluğuna göre oluşturulur.
+3. İstersen **Claude ile özet ve soru hazırla** alanında tüm transkripti veya bir bölümü seç. 24.000 karakterlik istem sınırını ve kesilen karakter sayısını kontrol et. İstemi kendi Claude hesabında gönder ve JSON yanıtını rehbere ekle. Uygulama kart ve soru alıntılarını kontrol eder, atlanan öğeleri ve düzeltilen zamanları bildirir.
+4. **Kartları önizlemeye ekle** ile istediğin kartları düzenleyip etkin desteye aktar. Rehberi **Markdown indir** ile kaydet veya **Yazdır / PDF kaydet** seçeneğinde tarayıcının **PDF olarak kaydet** hedefini kullan.
+
+Otomatik altyazılardaki terim, ad ve zaman hataları rehbere yansıyabilir. Telif ve erişim koşullarına uymak için yalnızca erişim hakkın olan kayıtları kullan.
+
 ## Deste ve tekrar
 
 Her deste için yeni kart sınırını (başlangıçta 20) ve isteğe bağlı sınav tarihini ayarla. Çalışırken **Boşluk** ile yanıtı aç ve **1–4** ile Tekrar, Zor, İyi veya Kolay puanı ver. SM-2 puanı sonraki tekrar tarihini belirler. Gelecekteki sınav için kartlar en geç sınavdan önceki güne alınır. Aynı gün çalışılan kart tekrar sıraya girmez. Doğruluk, Zor, İyi ve Kolay değerlendirmelerinin tüm değerlendirmelere oranıdır.
@@ -20,7 +33,7 @@ Etkin desteyi Anki TSV veya CSV olarak indirebilirsin. Anki’de HTML alanları 
 
 ## Gizlilik
 
-**Verilerimi bu tarayıcıda sakla** onayıyla notlar, desteler ve tekrar geçmişi yerel depolamaya yazılır. Onayı kaldırmak bu tarayıcıdaki kaydı siler. **Verilerimi sil** açık oturumu da temizler. Claude’a gönderme adımında notlar Claude’a aktarılır. Önizleme ve Claude yanıtı oturumda tutulur. Dışa aktarılan dosyaları cihazında yönetebilirsin.
+**Verilerimi bu tarayıcıda sakla** onayıyla notlar, desteler ve tekrar geçmişi yerel depolamaya yazılır. Onayı kaldırmak bu tarayıcıdaki kaydı siler. **Verilerimi sil** açık oturumu da temizler. Claude’a gönderme adımında notlar Claude’a aktarılır. Transkript, rehber, önizleme ve Claude yanıtı oturumda tutulur. Desteye eklediğin kartların kaynak alıntıları da kartla birlikte saklanabilir. Dışa aktarılan dosyaları cihazında yönetebilirsin.
 
 ## Yerel çalıştırma ve test
 

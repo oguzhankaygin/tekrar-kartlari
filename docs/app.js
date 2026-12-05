@@ -3,6 +3,9 @@ import { claudeKartlariniOku, istemOlustur } from './lib/claude.js';
 import { ornekler } from './lib/ornekler.js';
 import { degerlendir, istatistik, KALITELER, kuyruk, yeniDurum } from './lib/tekrar.js';
 import { ankiTsv, csv, desteOlustur, desteleriBirlestir, tarihGecerli, yedekOku, yedekOlustur } from './lib/veri.js';
+import { transkriptAyir, transkriptRehberi, youtubeZamanBaglantisi } from './lib/transkript.js';
+import { claudeRehberiniOku, ISTEM_SINIRI, transkriptIstemi } from './lib/transkript-claude.js';
+import { rehberIcerigi, rehberMarkdown, zamanAraligi } from './lib/transkript-disari.js';
 
 const al = id => document.getElementById(id);
 const dinle = (id, olay, islev) => al(id).addEventListener(olay, islev);
@@ -196,7 +199,7 @@ dinle('desteye-ekle', 'click', () => {
     return bildir('Seçilen her kartın ön ve arka yüzünü doldur.');
   }
   const gelen = secilen.map(({ on, arka, satir, etiketler, claude, tur, kaynak }) => kartOlustur(
-    on, arka, satir, etiketler, { durum: yeniDurum(), ...(claude ? { claude, tur, kaynak } : {}) },
+    on, arka, satir, etiketler, { durum: yeniDurum(), ...(kaynak ? { kaynak } : {}), ...(claude ? { claude, tur } : {}) },
   ));
   const onceki = deste().kartlar.length;
   deste().kartlar = birlestir([...deste().kartlar, ...gelen]);
@@ -252,11 +255,11 @@ for (const id of ['sinav', 'sinir']) {
   });
 }
 
-function indir(metin, uzanti, mime) {
+function indir(metin, uzanti, mime, dosyaAdi) {
   const url = URL.createObjectURL(new Blob([metin], { type: `${mime};charset=utf-8` }));
   const baglanti = eleman('a');
   baglanti.href = url;
-  const ad = deste().ad.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu, '-');
+  const ad = dosyaAdi ?? deste().ad.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu, '-');
   baglanti.download = `${uzanti === 'json' ? 'tekrar-kartlari' : ad}.${uzanti}`;
   baglanti.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -354,8 +357,12 @@ dinle('sakla', 'change', () => {
 });
 
 dinle('sil', 'click', () => {
-  if (!window.confirm('Notların, destelerin ve tekrar geçmişin silinsin mi?')) return;
+  if (!window.confirm('Notların, transkriptin, destelerin ve tekrar geçmişin silinsin mi?')) return;
   iceAktarmaSirasi++;
+  transkriptDosyaSirasi++;
+  for (const id of ['transkript', 'transkript-dosya', 'video-url']) al(id).value = '';
+  rehberiKapat();
+  yaz('rehber-durum', '');
   const silindi = kaydiSil();
   al('sakla').checked = false;
   for (const id of ['notlar', 'istem', 'claude-yanit', 'deste-adi', 'ice-aktar']) al(id).value = '';
@@ -369,6 +376,181 @@ dinle('sil', 'click', () => {
   desteleriGoster();
   if (silindi) bildir('Verilerin silindi.');
 });
+
+let transkriptSatirlari = [];
+let yerelRehber;
+let rehber;
+let rehberIstemi;
+let transkriptDosyaSirasi = 0;
+let transkriptOturumu = 0;
+
+function rehberiKapat() {
+  transkriptOturumu++;
+  transkriptSatirlari = [];
+  yerelRehber = rehber = rehberIstemi = undefined;
+  al('rehber-sonuc').hidden = true;
+  al('rehber-icerik').replaceChildren();
+  al('istem-bolum').replaceChildren();
+  al('rehber-claude').open = false;
+  al('rehber-istem-alani').hidden = true;
+  al('rehber-istem').value = '';
+  al('rehber-yanit').value = '';
+  yaz('rehber-yanit-durum', '');
+  yaz('istem-boyut', '');
+  yaz('rehber-pano-durum', '');
+}
+
+function rehberiGoster() {
+  const belge = document.createDocumentFragment();
+  const baslik = eleman('h3', 'Ders çalışma rehberi');
+  baslik.id = 'rehber-icerik-baslik';
+  belge.append(baslik);
+  for (const grup of rehberIcerigi(rehber)) {
+    belge.append(eleman('h4', grup.baslik));
+    const liste = eleman('ul', '', 'rehber-liste');
+    for (const oge of grup.ogeler) {
+      const madde = eleman('li');
+      madde.append(eleman(oge.paragraflar ? 'h5' : 'span', oge.baslik));
+      const zaman = zamanAraligi(oge.baslangic_sn, oge.bitis_sn);
+      if (zaman) {
+        const url = youtubeZamanBaglantisi(al('video-url').value, oge.baslangic_sn);
+        const damga = eleman(url ? 'a' : 'span', zaman);
+        if (url) {
+          damga.href = url;
+          damga.target = '_blank';
+          damga.rel = 'noopener noreferrer';
+        }
+        const zamanSatiri = eleman('p', '', 'kaynak');
+        zamanSatiri.append(damga);
+        madde.append(zamanSatiri);
+      }
+      if (oge.secenekler?.length) {
+        const secenekler = eleman('ol');
+        for (const secenek of oge.secenekler) secenekler.append(eleman('li', secenek));
+        madde.append(secenekler);
+      }
+      for (const paragraf of oge.paragraflar ?? []) madde.append(eleman('p', paragraf));
+      if (oge.cevap) {
+        const cevap = eleman('details', '', 'rehber-cevap');
+        cevap.append(eleman('summary', 'Cevabı göster'), eleman('p', oge.cevap));
+        madde.append(cevap, eleman('p', 'Cevap: ' + oge.cevap, 'rehber-baski-cevap'));
+      }
+      liste.append(madde);
+    }
+    belge.append(liste);
+  }
+  al('rehber-icerik').replaceChildren(belge);
+  al('rehber-kartlari').disabled = rehber.kartlar.length === 0;
+}
+
+function rehberIstemiGuncelle() {
+  const secim = al('istem-bolum').value;
+  const satirlar = secim === 'tumu' ? transkriptSatirlari : yerelRehber.bolumler[Number(secim)].satirlar;
+  rehberIstemi = transkriptIstemi(satirlar);
+  al('rehber-istem').value = rehberIstemi.istem;
+  yaz('istem-boyut', `${sayi.format(rehberIstemi.istem.length)} / ${sayi.format(ISTEM_SINIRI)} karakter · ${sayi.format(rehberIstemi.kesilen)} transkript karakteri kesildi.`);
+}
+
+dinle('transkript', 'input', () => {
+  transkriptDosyaSirasi++;
+  if (rehber) {
+    rehberiKapat();
+    yaz('rehber-durum', 'Transkript değişti. Rehberi yeniden hazırla.');
+  }
+});
+
+dinle('transkript-dosya', 'change', async () => {
+  const dosya = al('transkript-dosya').files[0];
+  if (!dosya) return;
+  const sira = ++transkriptDosyaSirasi;
+  al('transkript-dosya').value = '';
+  if (!/\.(?:vtt|srt|txt)$/i.test(dosya.name)) {
+    yaz('rehber-durum', '.vtt, .srt veya .txt uzantılı bir dosya seç.');
+    return;
+  }
+  try {
+    const metin = await dosya.text();
+    if (sira !== transkriptDosyaSirasi) return;
+    rehberiKapat();
+    al('transkript').value = metin;
+    yaz('rehber-durum', 'Dosya yüklendi. Çevrimdışı rehberi hazırlayabilirsin.');
+  } catch {
+    if (sira === transkriptDosyaSirasi) yaz('rehber-durum', 'Transkript dosyası okunamadı.');
+  }
+});
+
+dinle('rehber-hazirla', 'click', () => {
+  rehberiKapat();
+  transkriptSatirlari = transkriptAyir(al('transkript').value);
+  if (!transkriptSatirlari.length) return yaz('rehber-durum', 'Rehber için konuşma metni içeren bir transkript gir.');
+  yerelRehber = rehber = transkriptRehberi(transkriptSatirlari);
+  const tumu = eleman('option', 'Tüm transkript');
+  tumu.value = 'tumu';
+  al('istem-bolum').append(tumu);
+  yerelRehber.bolumler.forEach((b, i) => {
+    const zaman = zamanAraligi(b.baslangic_sn, b.bitis_sn);
+    const secenek = eleman('option', `Bölüm ${i + 1}${zaman ? ' · ' + zaman : ''}`);
+    secenek.value = i;
+    al('istem-bolum').append(secenek);
+  });
+  rehberIstemiGuncelle();
+  rehberiGoster();
+  al('rehber-sonuc').hidden = false;
+  yaz('rehber-durum', `${rehber.bolumler.length} bölüm ve ${rehber.kartlar.length} kart bulundu.`);
+});
+
+dinle('video-url', 'change', () => { if (rehber) rehberiGoster(); });
+dinle('istem-bolum', 'change', () => {
+  transkriptOturumu++;
+  yaz('rehber-pano-durum', '');
+  rehberIstemiGuncelle();
+});
+
+dinle('rehber-claude-ac', 'click', async () => {
+  const oturum = transkriptOturumu;
+  al('rehber-istem-alani').hidden = false;
+  try {
+    await navigator.clipboard.writeText(rehberIstemi.istem);
+    if (oturum !== transkriptOturumu) return;
+    window.open('https://claude.ai/new', '_blank', 'noopener');
+    yaz('rehber-pano-durum', 'İstem panoya kopyalandı. Claude’a yapıştırıp gönderebilirsin.');
+  } catch {
+    if (oturum !== transkriptOturumu) return;
+    al('rehber-istem').focus();
+    al('rehber-istem').select();
+    yaz('rehber-pano-durum', 'İstemi seçili alandan elle kopyalayabilirsin.');
+  }
+});
+
+dinle('rehber-yanit-ekle', 'click', () => {
+  try {
+    const sonuc = claudeRehberiniOku(al('rehber-yanit').value, transkriptSatirlari);
+    rehber = {
+      ...yerelRehber,
+      bolumler: [...yerelRehber.bolumler, ...sonuc.bolumler],
+      kartlar: birlestir([...yerelRehber.kartlar, ...sonuc.kartlar]),
+      sorular: sonuc.sorular,
+    };
+    rehberiGoster();
+    yaz('rehber-yanit-durum', `${sonuc.bolumler.length} bölüm, ${sonuc.kartlar.length} kart ve ${sonuc.sorular.length} soru kabul edildi. ${sonuc.atlanan} öğe atlandı, ${sonuc.duzeltilen} zaman damgası düzeltildi.`);
+  } catch (hata) {
+    yaz('rehber-yanit-durum', hata.message);
+  }
+});
+
+dinle('rehber-kartlari', 'click', () => {
+  onizlemeyeEkle(rehber.kartlar);
+  al('onizleme-alani').focus();
+  bildir(`Önizlemede ${onizleme.length} benzersiz kart var.`);
+});
+dinle('rehber-indir', 'click', () => indir(rehberMarkdown(rehber, al('video-url').value),
+  'md', 'text/markdown', 'ders-calisma-rehberi'));
+dinle('rehber-yazdir', 'click', () => {
+  document.body.classList.add('rehberi-yazdir');
+  window.print();
+});
+
+window.addEventListener('afterprint', () => document.body.classList.remove('rehberi-yazdir'));
 
 desteleriGoster();
 window.addEventListener('focus', istatistigiGoster);

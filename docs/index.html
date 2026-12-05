@@ -17,6 +17,7 @@
       <h1>Aralıklı Tekrar Kartları</h1>
       <p>Ders notlarından kart çıkar, tekrarlarını sınava kadar planla.</p>
       <nav aria-label="Sayfa bölümleri">
+        <a href="#transkript-bolumu">Ders kaydından rehber</a>
         <a href="#not-bolumu">Kart hazırla</a>
         <a href="#deste-bolumu">Desteler</a>
         <a href="#calisma-bolumu">Tekrar yap</a>
@@ -25,6 +26,46 @@
   </header>
   <main class="cerceve">
     <div id="durum" role="status" aria-atomic="true"></div>
+    <section id="transkript-bolumu" aria-labelledby="transkript-baslik">
+      <h2 id="transkript-baslik">Ders kaydından rehber</h2>
+      <p>Transkripti yapıştır veya altyazı dosyasını seç.</p>
+      <label for="transkript">Ders transkripti</label>
+      <textarea id="transkript" rows="7"></textarea>
+      <div class="alanlar">
+        <div><label for="transkript-dosya">Altyazı dosyası (.vtt, .srt, .txt)</label>
+          <input id="transkript-dosya" type="file" accept=".vtt,.srt,.txt"></div>
+        <div><label for="video-url">YouTube bağlantısı (isteğe bağlı)</label>
+          <input id="video-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <button id="rehber-hazirla" class="birincil" type="button">Çevrimdışı rehberi hazırla</button>
+      <p id="rehber-durum" role="status" aria-atomic="true"></p>
+      <div id="rehber-sonuc" hidden>
+        <details id="rehber-claude">
+          <summary>Claude ile özet ve soru hazırla</summary>
+          <label for="istem-bolum">İsteme eklenecek bölüm</label>
+          <select id="istem-bolum"></select>
+          <p id="istem-boyut" role="status" aria-atomic="true"></p>
+          <button id="rehber-claude-ac" type="button">Claude’da aç</button>
+          <p id="rehber-pano-durum" role="status" aria-atomic="true"></p>
+          <div id="rehber-istem-alani" hidden>
+            <label for="rehber-istem">Claude istemi</label>
+            <textarea id="rehber-istem" rows="6" readonly></textarea>
+            <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude’u yeni sekmede aç</a>
+          </div>
+          <label for="rehber-yanit">Claude yanıtı</label>
+          <textarea id="rehber-yanit" rows="5" maxlength="100000"></textarea>
+          <button id="rehber-yanit-ekle" type="button">Yanıtı rehbere ekle</button>
+          <p id="rehber-yanit-durum" role="status" aria-atomic="true"></p>
+        </details>
+        <div class="satir rehber-islemler">
+          <button id="rehber-kartlari" type="button">Kartları önizlemeye ekle</button>
+          <button id="rehber-indir" type="button">Markdown indir</button>
+          <button id="rehber-yazdir" type="button">Yazdır / PDF kaydet</button>
+        </div>
+        <article id="rehber-icerik" aria-labelledby="rehber-icerik-baslik"></article>
+      </div>
+    </section>
+
     <section id="not-bolumu" aria-labelledby="not-baslik">
       <h2 id="not-baslik">Kart hazırla</h2>
       <div class="satir">
@@ -51,7 +92,7 @@
         <textarea id="claude-yanit" rows="5" maxlength="100000"></textarea>
         <button id="claude-ekle" type="button">Yanıtı önizlemeye ekle</button>
       </details>
-      <div id="onizleme-alani" hidden>
+      <div id="onizleme-alani" tabindex="-1" hidden>
         <h3>Önizleme <span id="onizleme-sayi"></span></h3>
         <div class="satir">
           <button id="hepsini-sec" type="button">Tümünü seç</button>

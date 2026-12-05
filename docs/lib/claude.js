@@ -16,36 +16,48 @@ ${veri}
 </veri>`;
 }
 
-function jsonBul(metin) {
-  for (let baslangic = metin.indexOf('{'); baslangic !== -1; baslangic = metin.indexOf('{', baslangic + 1)) {
-    let derinlik = 1;
-    let dizgi = false;
-    for (let i = baslangic + 1; i < metin.length; i++) {
-      const karakter = metin[i];
-      if (dizgi) {
-        if (karakter === '\\') i++;
-        else if (karakter === '"') dizgi = false;
-        continue;
-      }
-      if (karakter === '"') dizgi = true;
-      if (karakter === '{') derinlik++;
-      if (karakter === '}' && --derinlik === 0) {
-        try {
-          const veri = JSON.parse(metin.slice(baslangic, i + 1));
-          if (Array.isArray(veri.kartlar)) return veri.kartlar;
-        } catch {
-          // Çevre metindeki dengeli parantezler JSON olmayabilir.
-        }
-        break;
-      }
+export function jsonBul(metin, uygun, hata) {
+  const son = metin.length;
+  const kapanis = new Uint32Array(son + 1);
+  kapanis[son] = son;
+  let sonrakiTirnak = son;
+  // Her konumdan başlayan bağımsız taramanın ilk eşsiz kapanışını hesapla.
+  // Böylece ön metindeki açık tırnak veya parantez sonraki adayları yutmaz.
+  for (let i = son - 1; i >= 0; i--) {
+    const karakter = metin[i];
+    kapanis[i] = kapanis[i + 1];
+    if (karakter === '}') kapanis[i] = i;
+    if (karakter === '{') {
+      const es = kapanis[i + 1];
+      kapanis[i] = es === son ? son : kapanis[es + 1];
+    }
+    if (karakter === '"') {
+      kapanis[i] = sonrakiTirnak === son ? son : kapanis[sonrakiTirnak + 1];
+      let once = i - 1;
+      while (metin.charCodeAt(once) === 92) once--;
+      if ((i - once) % 2 === 1) sonrakiTirnak = i;
     }
   }
-  throw new Error('Yanıtta kartlar dizisi içeren geçerli JSON bulunamadı.');
+
+  let deneme = 0;
+  for (let baslangic = metin.indexOf('{'); baslangic !== -1 && deneme++ < 200;
+    baslangic = metin.indexOf('{', baslangic + 1)) {
+    const bitis = kapanis[baslangic + 1];
+    if (bitis === son) continue;
+    try {
+      const veri = JSON.parse(metin.slice(baslangic, bitis + 1));
+      if (uygun(veri)) return veri;
+    } catch {
+      // Çevre metindeki dengeli parantezler JSON olmayabilir.
+    }
+  }
+  throw new Error(hata);
 }
 
 export function claudeKartlariniOku(yanit, notlar) {
   if (yanit.length > YANIT_SINIRI) throw new Error('Yanıt en fazla 100.000 karakter olabilir.');
-  const girdiler = jsonBul(yanit);
+  const { kartlar: girdiler } = jsonBul(yanit, veri => Array.isArray(veri.kartlar),
+    'Yanıtta kartlar dizisi içeren geçerli JSON bulunamadı.');
   const metin = satirlariNormalizeEt(notlar);
   const satirlar = kaynakSatirlari(metin);
   const kartlar = [];

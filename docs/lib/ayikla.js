@@ -21,8 +21,12 @@ export function birlestir(kartlar) {
     if (!onceki) sonuc.set(kart.id, { ...kart });
     else {
       onceki.etiketler = [...new Set([...onceki.etiketler, ...kart.etiketler])];
-      if (kart.claude) {
-        Object.assign(onceki, { claude: true, tur: kart.tur, kaynak: kart.kaynak });
+      if (kart.claude || (kart.kaynak && !onceki.kaynak)) {
+        Object.assign(onceki, { kaynak: kart.kaynak });
+        if (kart.claude) Object.assign(onceki, { claude: true, tur: kart.tur });
+        for (const alan of ['alinti', 'baslangic_sn']) {
+          if (Object.hasOwn(kart, alan)) onceki[alan] = kart[alan];
+        }
       }
     }
   }
@@ -30,20 +34,20 @@ export function birlestir(kartlar) {
 }
 
 const maddeyiCikar = satir => satir.trim().replace(/^(?:[-*+]|\d+[.)])\s+/, '');
-const baslik = /^(#{1,6})[ \t]+(.+?)\s*#*$/;
+const baslik = /^(#{1,6})[ \t]+(\S.*)$/;
 const kod = /^\s*(`{3,}|~{3,})(.*)$/;
 const bosluk = /\{\{([^{}\n]+)\}\}/g;
 const soruOnEki = /^([SQ]):\s*(\S.*)$/;
 const yanitOnEki = /^[CA]:\s*(\S.*)$/;
-const terimCifti = /^([\p{L}][\p{L}\p{M}\s-]*)\s+\(([A-Za-z][A-Za-z -]*)\)$/u;
+const terimCifti = /^([\p{L}][\p{L}\p{M}\s-]*?)\(([A-Za-z][A-Za-z -]*)\)$/u;
 
 function tanimAyir(satir) {
-  const eslesme = satir.match(/^(.+?)(?::[ \t]+|\s+[—–-]\s+)(\S.*)$/);
-  if (!eslesme) return null;
-  const terim = eslesme[1].trim().replace(/^\*\*(.+)\*\*$/, '$1');
+  const ayrac = /(?<=.):[ \t]+(?=\S)|(?<=\s)[—–-]\s+(?=\S)/.exec(satir);
+  if (!ayrac) return null;
+  const terim = satir.slice(0, ayrac.index).trim().replace(/^\*\*(.+)\*\*$/, '$1');
   if (!/^[\p{L}][\p{L}\p{M}\d\s()'’/+-]*$/u.test(terim)
       || terim.split(/\s+/).length > 6 || terim.includes('//')) return null;
-  return [terim, eslesme[2]];
+  return [terim, satir.slice(ayrac.index + ayrac[0].length)];
 }
 
 export function kaynakSatirlari(notlar) {
@@ -62,6 +66,11 @@ export function kaynakSatirlari(notlar) {
     }
     const metin = ham.trim();
     const eslesme = metin.match(baslik);
+    if (eslesme && eslesme[2].length > 1) {
+      let son = eslesme[2].length;
+      while (son > 1 && eslesme[2][son - 1] === '#') son--;
+      eslesme[2] = eslesme[2].slice(0, son).trimEnd();
+    }
     if (eslesme?.[2].trim()) {
       hiyerarsi.length = eslesme[1].length - 1;
       hiyerarsi.push(eslesme[2].trim());
@@ -71,6 +80,7 @@ export function kaynakSatirlari(notlar) {
 }
 
 export function kartAyikla(notlar, { ikiYonlu = false } = {}) {
+  if (!/[^\s-]/.test(notlar)) return [];
   const satirlar = kaynakSatirlari(notlar);
   const kartlar = [];
   const ekle = (on, arka, i) => kartlar.push(kartOlustur(on, arka, i + 1, satirlar[i].etiketler));
@@ -127,7 +137,7 @@ export function kartAyikla(notlar, { ikiYonlu = false } = {}) {
     const tanim = tanimAyir(metin);
     if (tanim) ekle(...tanim, i);
     const cift = (tanim?.[0] ?? metin).match(terimCifti);
-    if (cift) {
+    if (cift && /\s$/.test(cift[1])) {
       ekle(cift[1], cift[2], i);
       if (ikiYonlu) ekle(cift[2], cift[1], i);
     }
